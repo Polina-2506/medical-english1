@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical English Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #00b09b;
+    --teal-dark: #008f7a;
+    --cream: #fffdf5;
+    --yellow: #ffd86e;
+    --yellow-light: #fff9e0;
+    --text: #1a1a2e;
+    --muted: #5a5a7a;
+    --correct: #2ecc71;
+    --wrong: #e74c3c;
+    --border: #d4c9a8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--teal);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    color: var(--text);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: var(--cream);
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+
+  header p {
+    color: rgba(255,255,255,0.82);
+    font-size: 1rem;
+    margin-top: 0.4rem;
+    font-style: italic;
+  }
+
+  .exercise-card {
+    background: var(--cream);
+    border-radius: 18px;
+    max-width: 780px;
+    margin: 0 auto 2rem;
+    padding: 2rem 2rem 1.6rem;
+    box-shadow: 0 8px 32px rgba(0,80,70,0.18);
+    border: 2px solid rgba(255,255,255,0.6);
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-label {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--text);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: var(--text);
+    margin-bottom: 1rem;
+    line-height: 1.4;
+  }
+
+  .instruction {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin-bottom: 1.4rem;
+    font-style: italic;
+    border-left: 3px solid var(--yellow);
+    padding-left: 0.8rem;
+  }
+
+  /* EXERCISE 1: Fill in the blank */
+  .sentence {
+    background: var(--yellow-light);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.85rem;
+    font-size: 1rem;
+    line-height: 1.75;
+    position: relative;
+  }
+
+  .sentence span.num {
+    font-weight: 700;
+    color: var(--teal-dark);
+    margin-right: 0.4rem;
+  }
+
+  .blank {
+    display: inline-block;
+    border-bottom: 2.5px solid var(--teal);
+    min-width: 130px;
+    padding: 0 4px 2px;
+    font-style: italic;
+    color: var(--teal-dark);
+    transition: border-color 0.2s;
+  }
+
+  input.fill {
+    border: none;
+    border-bottom: 2.5px solid var(--teal);
+    background: transparent;
+    min-width: 130px;
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--teal-dark);
+    outline: none;
+    padding: 0 4px 2px;
+    font-style: italic;
+  }
+
+  input.fill:focus { border-bottom-color: var(--teal-dark); }
+  input.fill.correct { border-bottom-color: var(--correct); color: var(--correct); }
+  input.fill.wrong   { border-bottom-color: var(--wrong);   color: var(--wrong); }
+
+  /* EXERCISE 2: Choose */
+  .choose-item {
+    background: var(--yellow-light);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.85rem;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .opt-btn {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 14px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    color: var(--text);
+  }
+
+  .opt-btn:hover { border-color: var(--teal); background: #e8faf8; }
+  .opt-btn.selected { border-color: var(--teal); background: #d0f2ee; }
+  .opt-btn.correct  { border-color: var(--correct); background: #d4fbe8; color: #1a7a45; font-weight: 600; }
+  .opt-btn.wrong    { border-color: var(--wrong);   background: #fde8e8; color: #a01818; }
+
+  /* EXERCISE 3: True/False */
+  .tf-item {
+    background: var(--yellow-light);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.85rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .tf-text { flex: 1; min-width: 200px; }
+  .tf-btns { display: flex; gap: 0.5rem; flex-shrink: 0; }
+  .tf-btn {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 14px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .tf-btn:hover { border-color: var(--teal); background: #e8faf8; }
+  .tf-btn.correct { border-color: var(--correct); background: #d4fbe8; color: #1a7a45; }
+  .tf-btn.wrong   { border-color: var(--wrong);   background: #fde8e8; color: #a01818; }
+
+  /* EXERCISE 4: Match */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 520px) { .match-grid { grid-template-columns: 1fr; } }
+
+  .match-col { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .match-item {
+    background: var(--yellow-light);
+    border: 2px solid var(--border);
+    border-radius: 9px;
+    padding: 0.6rem 1rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    user-select: none;
+  }
+
+  .match-item:hover { border-color: var(--teal); }
+  .match-item.active { border-color: var(--teal); background: #d0f2ee; }
+  .match-item.matched { border-color: var(--correct); background: #d4fbe8; color: #1a7a45; cursor: default; }
+  .match-item.wrong-flash { border-color: var(--wrong); background: #fde8e8; }
+
+  /* Buttons */
+  .check-btn {
+    margin-top: 1.2rem;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.6rem 1.8rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.1s;
+    letter-spacing: 0.04em;
+  }
+
+  .check-btn:hover { background: var(--teal-dark); transform: translateY(-1px); }
+  .check-btn:active { transform: translateY(0); }
+
+  .feedback {
+    margin-top: 0.8rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    min-height: 1.3em;
+    color: var(--teal-dark);
+  }
+
+  /* Word bank */
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+  }
+
+  .word-tag {
+    background: var(--yellow);
+    border-radius: 6px;
+    padding: 3px 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  /* Vocabulary reference */
+  .vocab-toggle {
+    background: none;
+    border: 2px solid var(--yellow);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 14px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+    margin-bottom: 0.8rem;
+    font-style: italic;
+    transition: all 0.18s;
+  }
+  .vocab-toggle:hover { background: var(--yellow); }
+
+  .vocab-table {
+    display: none;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .vocab-table.open { display: table; }
+  .vocab-table th { background: var(--yellow); padding: 6px 10px; text-align: left; font-family: 'Playfair Display', serif; }
+  .vocab-table td { padding: 5px 10px; border-bottom: 1px solid var(--border); }
+  .vocab-table tr:last-child td { border-bottom: none; }
+
+  .score-bar {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.4rem;
+    text-align: center;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .score-bar p { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--teal-dark); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Medical English Practice</h1>
+  <p>Childbirth & Recovery Vocabulary · Past Simple / Continuous · Articles & Quantifiers</p>
+</header>
+
+<!-- ═══════════════════════════════════════ EXERCISE 1 ═══ -->
+<div class="exercise-card" style="animation-delay:0.05s">
+  <span class="section-label">Exercise 1</span>
+  <h2>Fill in the blanks — Past Simple or Past Continuous</h2>
+  <p class="instruction">Use the correct form of the verb in brackets. Pay attention to context.</p>
+
+  <button class="vocab-toggle" onclick="toggleVocab(this)">📋 Show vocabulary reference</button>
+  <table class="vocab-table">
+    <tr><th>Word / phrase</th><th>Meaning (UA)</th></tr>
+    <tr><td>episiotomy</td><td>епізіотомія</td></tr>
+    <tr><td>perineum</td><td>промежина</td></tr>
+    <tr><td>birth canal</td><td>пологовий канал</td></tr>
+    <tr><td>tearing / severe tearing</td><td>розрив / тяжкий розрив</td></tr>
+    <tr><td>intervention</td><td>втручання</td></tr>
+    <tr><td>numbs the area</td><td>знеболює ділянку</td></tr>
+    <tr><td>incision / precise cut</td><td>розріз / точний розріз</td></tr>
+    <tr><td>stitched carefully</td><td>акуратно зашивається</td></tr>
+    <tr><td>postpartum recovery</td><td>післяпологове відновлення</td></tr>
+    <tr><td>long-term pain</td><td>тривалий біль</td></tr>
+    <tr><td>immense effort</td><td>величезне зусилля</td></tr>
+    <tr><td>recover</td><td>відновитися</td></tr>
+    <tr><td>paralyzed / waist down</td><td>паралізований / нижче талії</td></tr>
+    <tr><td>euthanasia</td><td>евтаназія</td></tr>
+    <tr><td>controversial</td><td>суперечливий</td></tr>
+    <tr><td>breaking point</td><td>межа витримки</td></tr>
+    <tr><td>courage</td><td>мужність</td></tr>
+    <tr><td>passing</td><td>відходження / смерть</td></tr>
+  </table>
+
+  <div id="ex1-sentences"></div>
+  <button class="check-btn" onclick="checkEx1()">Check answers</button>
+  <div class="feedback" id="ex1-feedback"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ EXERCISE 2 ═══ -->
+<div class="exercise-card" style="animation-delay:0.12s">
+  <span class="section-label">Exercise 2</span>
+  <h2>Choose the correct quantifier: <em>all, some, both, none</em></h2>
+  <p class="instruction">Select the best option to complete each sentence.</p>
+  <div id="ex2-items"></div>
+  <button class="check-btn" onclick="checkEx2()">Check answers</button>
+  <div class="feedback" id="ex2-feedback"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ EXERCISE 3 ═══ -->
+<div class="exercise-card" style="animation-delay:0.19s">
+  <span class="section-label">Exercise 3</span>
+  <h2>Insert <em>the</em> or <em>—</em> (no article)</h2>
+  <p class="instruction">Click <strong>the</strong> if the definite article is needed, or <strong>—</strong> if no article is required.</p>
+  <div id="ex3-items"></div>
+  <button class="check-btn" onclick="checkEx3()">Check answers</button>
+  <div class="feedback" id="ex3-feedback"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ EXERCISE 4 ═══ -->
+<div class="exercise-card" style="animation-delay:0.26s">
+  <span class="section-label">Exercise 4</span>
+  <h2>Match the term to its Ukrainian translation</h2>
+  <p class="instruction">Click a word on the left, then click its translation on the right.</p>
+  <div class="match-grid">
+    <div class="match-col" id="match-left"></div>
+    <div class="match-col" id="match-right"></div>
+  </div>
+  <div class="feedback" id="ex4-feedback"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ EXERCISE 5 ═══ -->
+<div class="exercise-card" style="animation-delay:0.33s">
+  <span class="section-label">Exercise 5</span>
+  <h2>Word bank — fill the gaps</h2>
+  <p class="instruction">Use each word from the box once to complete the paragraph.</p>
+  <div class="word-bank">
+    <span class="word-tag">episiotomy</span>
+    <span class="word-tag">perineum</span>
+    <span class="word-tag">intervention</span>
+    <span class="word-tag">stitched carefully</span>
+    <span class="word-tag">recovery</span>
+    <span class="word-tag">courage</span>
+    <span class="word-tag">controversial</span>
+    <span class="word-tag">numbed</span>
+  </div>
+
+  <div id="ex5-paragraph" style="background:var(--yellow-light);border:1.5px solid var(--border);border-radius:10px;padding:1.2rem 1.4rem;font-size:1rem;line-height:2.1;"></div>
+  <button class="check-btn" onclick="checkEx5()">Check answers</button>
+  <div class="feedback" id="ex5-feedback"></div>
+</div>
+
+<div class="score-bar">
+  <p id="total-score">Complete all exercises to see your total score!</p>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────
+const ex1Data = [
+  {
+    before: "While the midwife",
+    verb: "prepare",
+    form: "was preparing",
+    after: "the instruments, the doctor decided to perform an episiotomy.",
+    hint: "(prepare) – Past Continuous"
+  },
+  {
+    before: "The surgeon",
+    verb: "numb",
+    form: "numbed",
+    after: "the area before making a precise cut along the perineum.",
+    hint: "(numb) – Past Simple"
+  },
+  {
+    before: "She",
+    verb: "undergo",
+    form: "underwent",
+    after: "a controlled procedure because the risk of severe tearing was high.",
+    hint: "(undergo) – Past Simple"
+  },
+  {
+    before: "The doctor",
+    verb: "stitch",
+    form: "stitched",
+    after: "the incision carefully while the nurse was monitoring postpartum recovery.",
+    hint: "(stitch) – Past Simple"
+  },
+  {
+    before: "The patient",
+    verb: "experience",
+    form: "was experiencing",
+    after: "long-term pain when the physiotherapist first assessed her pelvic structures.",
+    hint: "(experience) – Past Continuous"
+  },
+  {
+    before: "It",
+    verb: "take",
+    form: "took",
+    after: "immense effort, but she finally recovered from the delivery.",
+    hint: "(take) – Past Simple"
+  },
+  {
+    before: "The medical team",
+    verb: "discuss",
+    form: "was discussing",
+    after: "the intervention when the mother reached her breaking point.",
+    hint: "(discuss) – Past Continuous"
+  },
+  {
+    before: "Both doctors",
+    verb: "agree",
+    form: "agreed",
+    after: "that childbirth carries a massive difference in risk depending on the birth canal size.",
+    hint: "(agree) – Past Simple"
+  },
+];
+
+const ex2Data = [
+  {
+    sentence: "_____ of the procedures — the episiotomy and the controlled incision — were performed under local anesthesia.",
+    options: ["All", "Both", "Some", "None"],
+    answer: "Both",
+    note: "Two specific procedures → Both"
+  },
+  {
+    sentence: "_____ women experience catastrophic tearing during childbirth; for most, tearing is minor.",
+    options: ["All", "Both", "Some", "None"],
+    answer: "Some",
+    note: "Partial group → Some"
+  },
+  {
+    sentence: "_____ of them had heard about euthanasia before, so the topic was entirely new.",
+    options: ["All", "Both", "Some", "None"],
+    answer: "None",
+    note: "Zero out of the group → None of them"
+  },
+  {
+    sentence: "_____ patients need postpartum recovery support, regardless of the type of delivery.",
+    options: ["All", "Both", "Some", "None"],
+    answer: "All",
+    note: "Every patient without exception → All"
+  },
+  {
+    sentence: "_____ the medical staff and the family were present at the passing of the patient.",
+    options: ["All of", "Both", "Some of", "None of"],
+    answer: "Both",
+    note: "Two groups mentioned → Both"
+  },
+];
+
+const ex3Data = [
+  {
+    before: "Doctor applied",
+    blank: "the",
+    after: "local anesthesia before making an incision.",
+    answer: "the",
+    note: "Specific local anesthesia already mentioned/known"
+  },
+  {
+    before: "",
+    blank: "—",
+    after: "Courage is essential during long and difficult childbirth.",
+    answer: "—",
+    note: "Abstract noun used in general sense → no article"
+  },
+  {
+    before: "She was paralyzed from",
+    blank: "the",
+    after: "waist down after the surgery.",
+    answer: "the",
+    note: "Fixed phrase 'the waist'"
+  },
+  {
+    before: "The surgeon explained",
+    blank: "the",
+    after: "risks of unpredictable tearing during delivery.",
+    answer: "the",
+    note: "Specific risks being discussed"
+  },
+  {
+    before: "",
+    blank: "—",
+    after: "Euthanasia remains a controversial topic in many countries.",
+    answer: "—",
+    note: "General statement about abstract concept"
+  },
+  {
+    before: "She finally reached",
+    blank: "the",
+    after: "breaking point and agreed to the intervention.",
+    answer: "the",
+    note: "Specific, unique moment → the"
+  },
+  {
+    before: "",
+    blank: "—",
+    after: "Postpartum recovery requires both physical and emotional support.",
+    answer: "—",
+    note: "General concept"
+  },
+  {
+    before: "The baby moved through",
+    blank: "the",
+    after: "birth canal during the final stage of labour.",
+    answer: "the",
+    note: "Specific anatomical structure"
+  },
+];
+
+const matchData = [
+  { en: "perineum", ua: "промежина" },
+  { en: "incision", ua: "розріз / надріз" },
+  { en: "intervention", ua: "втручання" },
+  { en: "maternal health", ua: "здоров'я матері" },
+  { en: "breaking point", ua: "межа витримки" },
+  { en: "courage", ua: "мужність, сміливість" },
+];
+
+const ex5Blanks = [
+  { word: "episiotomy", before: "An", after: "is a" },
+  { word: "controversial", before: "", after: "but sometimes necessary" },
+  { word: "intervention", before: "", after: "during childbirth." },
+  { word: "perineum", before: "The doctor examined the", after: "and decided" },
+  { word: "numbed", before: "to perform a precise cut. First, the area was", after: "with local" },
+  { word: "stitched carefully", before: "anesthesia, and afterwards the incision was", after: "." },
+  { word: "recovery", before: "Postpartum", after: "took several weeks, but" },
+  { word: "courage", before: "the mother showed tremendous", after: "throughout the process." },
+];
+
+// ─── RENDER ──────────────────────────────────────────────────────
+function renderEx1() {
+  const container = document.getElementById('ex1-sentences');
+  ex1Data.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'sentence';
+    div.innerHTML = `<span class="num">${i+1}.</span>${item.before} <input class="fill" id="ex1-${i}" placeholder="${item.verb}…" autocomplete="off" spellcheck="false"> ${item.after} <em style="font-size:0.78rem;color:#aaa">${item.hint}</em>`;
+    container.appendChild(div);
+  });
+}
+
+function renderEx2() {
+  const container = document.getElementById('ex2-items');
+  ex2Data.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'choose-item';
+    const parts = item.sentence.split('_____');
+    div.innerHTML = `<span class="num" style="font-weight:700;color:var(--teal-dark)">${i+1}.</span> ${parts[0]}<span id="ex2-chosen-${i}" style="font-weight:600;color:var(--teal-dark)">_____</span>${parts[1]}
+    <div class="options">${item.options.map(o=>`<button class="opt-btn" onclick="selectOpt(this,${i},'${o}')">${o}</button>`).join('')}</div>
+    <div style="font-size:0.78rem;color:#aaa;margin-top:4px" id="ex2-note-${i}"></div>`;
+    container.appendChild(div);
+  });
+}
+
+function selectOpt(btn, idx, val) {
+  const siblings = btn.closest('.options').querySelectorAll('.opt-btn');
+  siblings.forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  btn.dataset.val = val;
+  document.getElementById(`ex2-chosen-${idx}`).textContent = val;
+}
+
+function renderEx3() {
+  const container = document.getElementById('ex3-items');
+  ex3Data.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'tf-item';
+    div.innerHTML = `<div class="tf-text"><span class="num">${i+1}.</span> ${item.before} <strong>[ ? ]</strong> ${item.after} <br><em style="font-size:0.78rem;color:#aaa">${item.note}</em></div>
+    <div class="tf-btns">
+      <button class="tf-btn" onclick="selectTF(this,${i},'the')">the</button>
+      <button class="tf-btn" onclick="selectTF(this,${i},'—')">—</button>
+    </div>`;
+    container.appendChild(div);
+  });
+}
+
+function selectTF(btn, idx, val) {
+  const pair = btn.closest('.tf-btns').querySelectorAll('.tf-btn');
+  pair.forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  btn.dataset.chosen = val;
+}
+
+function renderMatch() {
+  const left = document.getElementById('match-left');
+  const right = document.getElementById('match-right');
+  const shuffled = [...matchData].sort(() => Math.random() - 0.5);
+  matchData.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'match-item';
+    d.textContent = p.en;
+    d.dataset.key = p.en;
+    d.onclick = () => handleMatch(d, 'left');
+    left.appendChild(d);
+  });
+  shuffled.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'match-item';
+    d.textContent = p.ua;
+    d.dataset.key = p.en;
+    d.onclick = () => handleMatch(d, 'right');
+    right.appendChild(d);
+  });
+}
+
+let matchSelected = null;
+let matchScore = 0;
+function handleMatch(el, side) {
+  if (el.classList.contains('matched')) return;
+  if (!matchSelected) {
+    el.classList.add('active');
+    matchSelected = el;
+  } else {
+    if (matchSelected === el) { el.classList.remove('active'); matchSelected = null; return; }
+    if (matchSelected.dataset.key === el.dataset.key) {
+      [matchSelected, el].forEach(e => { e.classList.remove('active'); e.classList.add('matched'); });
+      matchScore++;
+      document.getElementById('ex4-feedback').textContent = `✓ Matched! (${matchScore}/${matchData.length})`;
+    } else {
+      [matchSelected, el].forEach(e => { e.classList.add('wrong-flash'); setTimeout(()=>e.classList.remove('wrong-flash','active'),600); });
+      document.getElementById('ex4-feedback').textContent = '✗ Try again!';
+    }
+    matchSelected = null;
+  }
+}
+
+function renderEx5() {
+  const container = document.getElementById('ex5-paragraph');
+  let html = '';
+  ex5Blanks.forEach((b, i) => {
+    html += (b.before ? b.before + ' ' : '') +
+      `<input class="fill" id="ex5-${i}" placeholder="…" autocomplete="off" spellcheck="false" style="min-width:${b.word.length*11}px">` +
+      ' ' + b.after + ' ';
+  });
+  container.innerHTML = html;
+}
+
+// ─── CHECKS ──────────────────────────────────────────────────────
+let scores = {};
+
+function checkEx1() {
+  let correct = 0;
+  ex1Data.forEach((item, i) => {
+    const inp = document.getElementById(`ex1-${i}`);
+    const val = inp.value.trim().toLowerCase();
+    if (val === item.form.toLowerCase()) {
+      inp.classList.add('correct'); inp.classList.remove('wrong'); correct++;
+    } else {
+      inp.classList.add('wrong'); inp.classList.remove('correct');
+      if (!val) inp.placeholder = item.form;
+    }
+  });
+  scores.ex1 = correct;
+  document.getElementById('ex1-feedback').textContent = `Score: ${correct} / ${ex1Data.length}`;
+  updateTotal();
+}
+
+function checkEx2() {
+  let correct = 0;
+  ex2Data.forEach((item, i) => {
+    const btns = document.querySelectorAll(`#ex2-items .choose-item:nth-child(${i+1}) .opt-btn`);
+    btns.forEach(b => {
+      if (b.classList.contains('selected')) {
+        if (b.textContent === item.answer) { b.classList.add('correct'); correct++; }
+        else b.classList.add('wrong');
+      }
+    });
+    document.getElementById(`ex2-note-${i}`).textContent = `💡 ${item.note}`;
+  });
+  scores.ex2 = correct;
+  document.getElementById('ex2-feedback').textContent = `Score: ${correct} / ${ex2Data.length}`;
+  updateTotal();
+}
+
+function checkEx3() {
+  let correct = 0;
+  ex3Data.forEach((item, i) => {
+    const btns = document.querySelectorAll(`#ex3-items .tf-item:nth-child(${i+1}) .tf-btn`);
+    btns.forEach(b => {
+      if (b.dataset.chosen) {
+        if (b.dataset.chosen === item.answer) { b.classList.add('correct'); correct++; }
+        else b.classList.add('wrong');
+      }
+    });
+  });
+  scores.ex3 = correct;
+  document.getElementById('ex3-feedback').textContent = `Score: ${correct} / ${ex3Data.length}`;
+  updateTotal();
+}
+
+function checkEx5() {
+  let correct = 0;
+  ex5Blanks.forEach((b, i) => {
+    const inp = document.getElementById(`ex5-${i}`);
+    if (inp.value.trim().toLowerCase() === b.word.toLowerCase()) {
+      inp.classList.add('correct'); inp.classList.remove('wrong'); correct++;
+    } else {
+      inp.classList.add('wrong'); inp.classList.remove('correct');
+    }
+  });
+  scores.ex5 = correct;
+  document.getElementById('ex5-feedback').textContent = `Score: ${correct} / ${ex5Blanks.length}`;
+  updateTotal();
+}
+
+function updateTotal() {
+  const vals = Object.values(scores);
+  if (vals.length < 4) return;
+  const total = vals.reduce((a,b)=>a+b,0);
+  const max = ex1Data.length + ex2Data.length + ex3Data.length + ex5Blanks.length;
+  const pct = Math.round(total/max*100);
+  document.getElementById('total-score').textContent =
+    `🏆 Total score: ${total} / ${max}  (${pct}%)  ${pct>=80?'— Excellent work! 🌟':pct>=60?'— Good effort! Keep going 💪':'— Keep practising! 📚'}`;
+}
+
+function toggleVocab(btn) {
+  const table = btn.nextElementSibling;
+  table.classList.toggle('open');
+  btn.textContent = table.classList.contains('open') ? '📋 Hide vocabulary reference' : '📋 Show vocabulary reference';
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────
+renderEx1(); renderEx2(); renderEx3(); renderMatch(); renderEx5();
+</script>
+</body>
+</html>
